@@ -2,7 +2,11 @@
 
 ## Statistical Models
 
-### Linear Models
+### General Linear Models
+
+### Hierarchical Models
+
+### Non-parametric Models
 
 ### Graphical Models
 
