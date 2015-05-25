@@ -129,9 +129,9 @@ This macro will create an abstract type `People <: NaturalKind`. Since abstract 
 members{K<:NaturalKind}(kind::K)
 ```
 
-that lists all registered individuals of natural kind `K`. Such a function may work by pulling the dictionary associated with `K`, finding all registered individuals with appropriately named fields with values of the appropriate type (according to the dictionary), and listing them in a table. 
+that lists all registered individuals of `actuality` that belong to the natural kind `K`. Such a function may work by pulling the dictionary associated with `K`, finding all registered individuals in `actuality.book` with appropriately named fields whose corresponding values of the appropriate type and finally listing all such individuals in a table. 
 
-A natural kind is thus more of a "view" of our data, i.e. of the individuals in our world, than it is a container for the data. It is a way of organizing individuals according to the properties they have in order to support natural and expressive "queries". `members` would be the basis of standard operations such as taking the mean over all individuals of a particular natural kind, the semantics for which could then look like
+A natural kind is thus more of a "view" of our data, i.e. of the individuals in our world, than it is a container for the data. It is a way of organizing individuals according to the properties they have in order to support natural and expressive queries. `members` would be the basis of standard operations such as taking the mean over all individuals of a particular natural kind, the semantics for which could then look like
 
 ```julia
 mean(height, People)   
@@ -146,7 +146,7 @@ end
 ```
 in order to declare that individual `Students` must have the property field `gpa` in addition to whichever property fields are required of `People`.
 
-We pause here to consider the rules according to which a given individual ought to be counted as belonging to a natural kind. The case of `Students` and `People` strongly suggests that an individual that has all the property fields declared in a natural kind along with additional fields ought to be said to belong to the natural kind in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional property field `gpa`. However, considering a converse strongly suggests that if an individual has only a proper subset of the property fields required of a natural kind then this individual should *not* be said to belong to the natural kind and that a missing property field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values. In order to register a value as missing for an individual, one must enter the property field for the individual and leave its value blank (or perhaps enter `nothing` -- TBD).
+We pause here to consider the rules according to which a given individual ought to be counted as belonging to a natural kind. The case of `Students` and `People` strongly suggests that an individual that has all the property fields declared in a natural kind along with additional fields ought to be said to belong to the natural kind in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional property field `gpa`. However, considering a converse example strongly suggests that if an individual has only a proper subset of the property fields required of a natural kind then this individual should *not* be said to belong to the natural kind and that a missing property field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values. In order to register a value as missing for an individual, one must enter the property field for the individual and leave its value blank (or perhaps enter `nothing` -- TBD).
 
 
 ### The `Kind{K<:NaturalKind}` type hierarchy family
