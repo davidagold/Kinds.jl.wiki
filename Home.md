@@ -96,7 +96,7 @@ w1 = World(populatewith("src/file_name.jl"))
 
 to populate the "`book` of `World` `w`" with the individuals stored in "src/file_name.jl". 
 
-In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actuality::World`, and it is to the book of whichever world `actuality` names that all queries by the user will be directed. In order to do so the user may call `actualize(w)`. 
+In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actuality::World`, and it is to the book of whichever world `actuality` names that all queries by the user will be directed. To actualize the world `w` the user may call `actualize(w)`. 
 
 If one wished to draw analogies, individuals are to `Worlds` what rows are to `DataFrame`s. One large difference, however, is that the present proposal will allow the user to maintain multiple `World`s in her namespace without having to specify explicitly which `World` is the target of a query; it is always the actual world.
 
