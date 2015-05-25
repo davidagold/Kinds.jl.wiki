@@ -61,14 +61,14 @@ dftallpeople = @where df :height .> 6
 mean(dftallpeople[:height])
 ```
 
-That's not bad. However, this approach can become cumbersome when one is restrict the data set according to multiple conditions. Furthermore, one may wonder: why can't I just tell my program that I want to take the mean height of people taller than 6'? Why do I need to reason about a table in order to perform this operation? The `Kind` framework would seek to eliminate the tabular middleperson. One identifies a more specific kind of `People`, as below
+That's not bad. However, this approach can become cumbersome when one wishes to restrict the data set according to multiple conditions. Furthermore, one may wonder: why can't I just tell my program that I want to take the mean height of people taller than 6'? Why do I need to reason about a table in order to perform this operation? The `Kind` framework would seek to eliminate the tabular middleperson. One identifies a more specific kind of `People`, as below
 
 ```julia
-@Kind TallPeople <: People
+@Kind TallPeople <: People begin
     height > 6
 end
 ```
-This creates a type `TallPeople <: People <: Kind`. We can then write
+This creates an abstract type `TallPeople <: People <: Kind`. The macro `@Kind` would generate a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the expression `:(height > 6)`. We can then implement
 
 ```julia
 mean(height, @ofkind TallPeople)
@@ -91,16 +91,20 @@ is considerably neater than including all of the above conditions in a single `@
 
 ## Groupings
 
-```julia
-grouping = @Group TallPeople by(sex)
-```
-creates an object of type `Group{TallPeople}`. The internal workings of the parametric `Group{T}` type would then allow one to write something like
+It is natural to group individuals into subsets according to the value of some property and then perform an operation on each 
 
 ```julia
-mean(height, grouping)
+mygrouping = @Group TallPeople by(sex)
 ```
 
-to return a table with a row for each value of `sex` and a column with the respective `mean(height)`.
+creates an object of type `Group{TallPeople}`. If `by` can accept multiple arguments, as it should, then there ought to be no practical need to create "subgroup". The parametric type `Group{T}` can then probably be implemented as a composite type, which may make it easier to implement something like
+
+```julia
+mean(height, mygrouping)
+```
+
+which would return a table with a row for each value of `sex` and a column with the respective `mean(height)`.
+
 
 ## Recoding Data
 
