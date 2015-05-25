@@ -1,8 +1,14 @@
 
 # Table of Contents
 
-**[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)**  
+**[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)** 
 **[I. Data Management and Querying](https://github.com/davidagold/Nierika.jl/wiki#i-data-management-and-querying)**  
+    * [I.a. A new environment for handling data in Julia](https://github.com/davidagold/Nierika.jl/wiki#a-new-environment-for-handling-data-in-julia)
+    * [I.b. `NaturalKind` and `Kind{T<:NaturalKind}`]()
+    * * [I.b.i. The `NaturalKind` type hierarchy]()
+    * * [I.b.ii. The `Kind{T<:NaturalKind]` type hierarchy family]()
+    * [I.c. Groupings](https://github.com/davidagold/Nierika.jl/wiki#groupings)
+    * [I.d. Recoding Data](https://github.com/davidagold/Nierika.jl/wiki#recoding-data)
 **[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
   
 
@@ -89,7 +95,7 @@ in order to declare that individual `Students` must have the property field `gpa
 We pause here to consider the rules according to which a given individual ought to be counted as belonging to a natural kind. The case of `Students` and `People` strongly suggests that an individual that has all the property fields declared in a natural kind along with additional fields ought to be said to belong to the natural kind in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional property field `gpa`. However, considering a converse strongly suggests that if an individual has only a proper subset of the property fields required of a natural kind then this individual should *not* be said to belong to the natural kind and that a missing property field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values. In order to register a value as missing for an individual, one must enter the property field for the individual and leave its value blank (or perhaps enter `nothing` -- TBD).
 
 
-### Subsets and `Kind{T<:NaturalKind}`
+### The `Kind{T<:NaturalKind}` type hierarchy family
 
 Suppose we want to work with a subset of the individuals belonging to the natural kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, DataFramesMeta provides some very ergonomic means of doing so. For instance, one can write
 
@@ -123,7 +129,7 @@ end
 Note that `Kind{People}` *cannot* be a subtype of `People` since otherwise one would not be able to define other `Kind`s of people like `ShortPeople <: Kind{People}`. The type hierarchy flowing from `Kind{People}` is parallel to that of `NaturalKind`. This may seem strange at first -- after all, shouldn't `ShortPeople` be a subtype of `People`? However, I believe there is something of a logic to this scheme, insofar as the subtype relation reflects the notion "is a natural kind of" and insofar as one is willing to grant that, trivially, a specific kind of `People`, say `TallPeople` is a natural kind of "kind of `People`", though not a natural kind of `People` itself.
 
 
-### Groupings
+## Groupings
 
 It is natural to group individuals into subsets according to the value of some property and then perform an operation (say, take the mean of another common attribute) on each group. With natural kinds and kinds, one ought to be able to write something like
 
@@ -162,7 +168,7 @@ might be made to return a table such as
 This possibility illustrates a general theme in the philosophy of `Kinds.jl`: tables arise naturally as the *result* of various queries and are often very useful to *return* from a function. If I want to compute, say, the variance of the `meanheight`s above, it makes no sense to go through the trouble of contriving some sort of kind hierarchy to do so. It is much more efficient to record such results in a table from which they may be queried. I intend the functionality in `Kinds.jl` to eliminate the need for tables *in the process of producing such results.* 
 
 
-### Recoding Data
+## Recoding Data
 
 Oftentimes we want to recode or otherwise manipulate data observation-by-observation (preferably not by hand). In tabular data this amounts to working row-by-row. I've added an `@byrow` macro that provides this functionality in DataFramesMeta:
 
