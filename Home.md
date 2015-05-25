@@ -2,10 +2,9 @@
 # Table of Contents
 
 **[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#introduction)**  
-**[[I. Data Management|Data-Management]]**  
-**[[II. Statistical Functionality|Statistical-Functionality]]**  
-**[[III. Presentation|Presentation]]**  
-**[[IV. API Integration|API-Integration]]** 
+**[I. Data Management](https://github.com/davidagold/Nierika.jl/wiki#data-management)**  
+**[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#statistical-functionality)**  
+**[[III. API Integration](https://github.com/davidagold/Nierika.jl/wiki#api-integration)**   
 
 
 # Introduction
@@ -116,7 +115,19 @@ end
 
 # II. Statistical Functionality
 
+## Statistical Models
 
+### General Linear Models
+
+### Hierarchical Models
+
+### Non-parametric Models
+
+### Graphical Models
+
+## Learning Models
+
+## Interfacing Statistical Models and Learning Models
 
 # III. API Integration
 
