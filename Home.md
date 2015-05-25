@@ -1,5 +1,5 @@
 
-## Table of Contents
+# Table of Contents
 
 **[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#introduction)**  
 **[[I. Data Management|Data-Management]]**  
@@ -8,4 +8,116 @@
 **[[IV. API Integration|API-Integration]]** 
 
 
-## Introduction
+# Introduction
+
+
+# I. Data Management & Storage
+
+Humans tend to reason about data by reasoning about the objects to which the data pertain. Consider for instance the following table:
+```
+julia> dfpeople
+6x4 DataFrame
+| Row | name      | sex | groupID | height  |
+|-----|-----------|-----|---------|---------|
+| 1   | "John"    | "M" | 0       | 5.87216 |
+| 2   | "Mary"    | "F" | 0       | 6.23242 |
+| 3   | "Gunther" | "M" | 0       | 6.42986 |
+| 4   | "Isabel"  | "F" | 0       | 5.58172 |
+| 5   | "Niamh"   | "F" | 0       | 5.91746 |
+| 6   | "Wendy"   | "F" | 0       | 5.55808 |
+```
+
+
+
+```julia
+@Natural People
+    name::ASCIIString
+    sex::ASCIIString
+    height::Float64
+end
+```
+Creates a type `People <: Kind`
+
+
+
+We can then do
+
+```julia
+mean(height, @ofkind People)
+```
+
+But now suppose we want to work with a subset of the individuals of kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, `DataFramesMeta` provides some very ergonomic means of doing so. For instance, one can write
+
+```julia
+dftallpeople = @where df :height .> 6
+mean(talldf[:height])
+```
+
+That's not bad. However, this approach can become cumbersome when one is restrict the data set according to multiple conditions. Furthermore, one may wonder: why can't I just tell my program that I want to take the mean height of people taller than 6'? Why do I need to reason about a table in order to perform this operation? The `Kind` framework would seek to eliminate the tabular middleperson. One identifies a more specific kind of `People`, as below
+
+```julia
+@Kind TallPeople <: People
+    height > 6
+end
+```
+This creates a type `TallPeople <: People <: Kind`. We can then write
+
+```julia
+mean(height, @ofkind TallPeople)
+```
+
+With only one condition, the savings may seem meager, however pretty the semantics. The potential advantages of using `Kind`s becomes more apparent when one wishes to restrict according to many conditions. For instance, the following
+
+```julia
+@Kind ComplicatedPeople <: People
+    :height > 6
+    :eyecolor = ("blue" | "brown")
+    :education = "undergrad"
+    :insured = "yes"
+    :age < 30
+end
+```
+is considerably neater than including all of the above conditions in a single `@where` call.
+
+
+
+## Groupings
+
+```julia
+grouping = @Group TallPeople by(sex)
+```
+creates an object of type `Group{TallPeople}`. The internal workings of the parametric `Group{T}` type would then allow one to write something like
+
+```julia
+mean(height, grouping)
+```
+
+to return a table with a row for each value of `sex` and a column with the respective `mean(height)`.
+
+## Recoding Data
+
+Oftentimes we want to work with data observation-by-observation. In tabular data this amounts to working row-by-row. I've added an `@byrow` macro that provides this functionality in DataFramesMeta:
+
+```julia
+@byrow dfpeople begin
+    if :fun == true
+        groupID = 1
+    end
+end
+```
+With `Kind`s, such an operation would read
+```julia
+@forall People begin
+    if :fun == true
+        groupID = 1
+    end
+end
+```
+
+# II. Statistical Functionality
+
+
+
+# III. API Integration
+
+ 
