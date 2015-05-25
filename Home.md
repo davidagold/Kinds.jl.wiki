@@ -9,7 +9,7 @@
     * * **[I.b.i. The `NaturalKind` type hierarchy](https://github.com/davidagold/Kinds.jl/wiki#the-naturalkind-type-hierarchy)**   
     * * **[I.b.ii. The `Kind{K<:NaturalKind}` type hierarchy family](https://github.com/davidagold/Kinds.jl/wiki#the-kindknaturalkind-type-hierarchy-family)**   
     * **[I.c. Groupings](https://github.com/davidagold/Nierika.jl/wiki#groupings)**   
-    * **[I.d. Recoding Data](https://github.com/davidagold/Nierika.jl/wiki#recoding-data)**   
+    * **[I.d. Recoding Data](https://github.com/davidagold/Nierika.jl/wiki#recoding-data)**  
 **[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
   
 
@@ -33,24 +33,60 @@ I may be interested to study the average height of people who are female, or I m
 
 Arranging the data into a table provides a useful means of formalizing such intentions. However, these formalisms are sometimes unnatural. This is because our intuitive reasoning about kinds of objects (for instance, people) must be translated into statements about the rows and columns of the table. These statements must cohere with the internal logic of the system that operates on the rows and columns -- a logic whose structure does not necessarily mirror that of our intuition. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient. 
 
-Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can, along with Julia's flexible type system, strong metaprogramming facilities and multiple dispatch, also be the foundation for a highly expressive and integrated data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies, which will allow users to reason naturally about data without the intermediary of a table. 
+Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can, along with Julia's flexible type system, strong metaprogramming facilities and multiple dispatch, also be the foundation for a highly expressive and integrated data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies (referred to collectively as `Kind`s), which will allow users to reason naturally about data without the intermediary of a table. 
 
 
 
-This project has three components:
-1.  
-2.  
-3.  
+This project has three main parts:
+   
+1. Build framework for non-relational data structures in Julia modeled after MongoDB's JSON-styled documents. This includes developing an API for reading and writing files containing such structures from the REPL.  
+2. Implement the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies as described below. The framework built around these hierarchies will ground the primary API for querying, manipulating and analyzing the data structures cited directly above. 
+3. Develop an API for formulating, fitting, and predicting from statistical models in terms of the structures described above. The hope is that the `Kind`s framework will bring a new level of expressiveness to the process of statistical modeling by allowing users to bypass importing their data into a tabular structure. This part of the project is also intended to serve as a testing grounds for ideas about API unification discussed in threads such as [JuliaStats/Roadmap.jl#4](https://github.com/JuliaStats/Roadmap.jl/issues/4) and [JuliaStats/Roadmap.jl#11](https://github.com/JuliaStats/Roadmap.jl/issues/11).
 
-
+Parts 1 and 2 will be the primary focus of the project during the span of JSoC. However, I intend to engage part 3 throughout as well, albeit to a lesser extent, since integrability with both existing and experimental statistical modeling APIs ought to inform the development of the `Kind`s framework. 
 
 # I. Data Management and Querying
-
 
 ## A new environment for handling data in Julia
 
 
-A central part of this project is to implement an 
+A central part of this project is to implement a framework for accessing, manipulating, querying and storing non-relational data structures. In particular, I intend for Kind.jl to implement a likeness of MongoDB's document structures -- something along the lines of
+
+```julia
+[
+    :name "Niamh";
+    :sex "F";
+    :groupID 0;
+    :height 5.91746;
+]
+```
+
+Thus, the atomic non-relational data structures of Kinds.jl will consist of entries containing a *property field*, such as `:name`, and a *value*, such as `"Niamh"`. Each bundle of entries such as above will be called, at least in this proposal, an *individual*.  
+
+Currently, the above returns an `Array{Any, 2}`, though this may change depending on updates to concatenation behavior. It will take some experimentation to discover the merits and drawbacks of different possible structures. An alternative to `Array{Any, 2}` is a vector of 2-tuples. Yet another alternative is a vector of expression objects, such as
+
+```julia
+[
+    :(name $ "Niamh");
+    :(sex $ "F");
+    :(groupID $ 0);
+    :(height $ 5.91746);
+]
+```
+
+This latter option has the advantage of being as "semantically neutral" as possible; the structure should convey as little as possible the (incorrect) notion that a property field, say `name`, is a *variable* that ought to be bound to its respective value `"Niamh"`. Most likely type annotations will be required to play some role, such as
+
+```julia
+[
+    :(name $ "Niamh" ::ASCIIString);
+    :(sex $ "F" ::ASCIIString);
+    :(groupID $ 0 ::Int64);
+    :(height $ 5.91746 ::Float64);
+]
+```
+which also produces an `Array{Expr, 1}`.
+
+Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function. 
 
 
 ##  
