@@ -95,40 +95,34 @@ dftallpeople = @where df :height .> 6
 mean(dftallpeople[:height])
 ```
 
-However, this approach can become cumbersome when one wishes to restrict the data set according to multiple conditions. Furthermore, one may wonder: why can't I just tell my program that I want to take the mean height of people taller than 6'? The `Kind{T<:NaturalKind}` type framework would eliminate the tabular middleperson. One need only identify a more specific kind of `People` by placing constraints on the property fields that define the natural kind `People`:
+The `Kind{T<:NaturalKind}` type framework aims to eliminate the tabular middleperson and let the user express her desired subset entirely in terms of kinds and properties. One need only identify a more specific kind of `People` by placing constraints on the property fields that define the natural kind `People`:
 
 ```julia
-@Kind TallPeople <: People begin
-    height > 6
-end
+TallPeople = @KindOf People :height > 6
 ```
-This creates an abstract type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `T`*.
-
-The macro `@Kind` would generate a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the expression `:(height > 6)`. We can then implement
+This creates an abstract parametric type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, upon which no constraints are placed, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `T`*. The macro `@Kindof` generates a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the vector `[:(height > 6); ]`. We can then implement
 
 ```julia
 mean(height, TallPeople)
 ```
 
-In the case of only one condition the savings may seem meager, however pretty the semantics. The potential advantages of using `Kind`s becomes more apparent when one wishes to restrict according to many conditions. For instance, the following
+which works as expected. The user will be able to include multiple conditions, though its unclear if that is best implemented as a varargs feature or with support for `begin end` blocks:
 
 ```julia
-@Kind ComplicatedPeople <: People
+ComplicatedPeople = @KindOf People begin
     :height > 6
-    :eyecolor = ("blue" | "brown")
-    :education = "undergrad"
-    :insured = "yes"
-    :age < 30
+    :fun == true
+    :eyecolor == "green"
+    :education == "undergraduate"
 end
 ```
-is considerably neater than including all of the above conditions in a single `@where` call.
 
 Note that `Kind{People}` *cannot* be a subtype of `People` since otherwise one would not be able to define other `Kind`s of people like `ShortPeople <: Kind{People}`. The type hierarchy flowing from `Kind{People}` is parallel to that of `NaturalKind`. This may seem strange at first -- after all, shouldn't `ShortPeople` be a subtype of `People`? However, I believe there is something of a logic to this scheme, insofar as the subtype relation reflects the notion "is a natural kind of" and insofar as one is willing to grant that, trivially, a specific kind of `People`, say `TallPeople` is a natural kind of "kind of `People`", though not a natural kind of `People` itself.
 
 
 ### Groupings
 
-It is natural to group individuals into subsets according to the value of some property and then perform an operation (say, take the mean of a common attribute) on each group. With natural kinds and kinds, one ought to be able to write something like
+It is natural to group individuals into subsets according to the value of some property and then perform an operation (say, take the mean of another common attribute) on each group. With natural kinds and kinds, one ought to be able to write something like
 
 ```julia
 mygrouping = @Group TallPeople by(sex)
@@ -175,7 +169,7 @@ Oftentimes we want to recode or otherwise manipulate data observation-by-observa
     end
 end
 ```
-With `Kind`s, such an operation would read
+With `Kind`s, such an operation would read along the lines of
 ```julia
 @forall People begin
     if :fun == true
