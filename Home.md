@@ -46,7 +46,10 @@ A central part of this project is to implement an
 
 ## `NaturalKind` and `Kind{T<:NaturalKind}`
 
-The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{T<:NaturalKind}`. In short, users will define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{T<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, one may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{T<:NaturalKind}` as "kinds".
+The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{T<:NaturalKind}`. In short, users will define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{T<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, one may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{T<:NaturalKind}` as "kinds". Occasionally we will refer to natural kinds and kinds together as simply "kinds" when it is clear from context which of "natural kind" or "kind" is intended.
+
+
+### The `NaturalKind` type hierarchy
 
 As a concrete example, let's consider again the data in the example table from the introduction. Suppose now that the data are encoded in a non-relational format as described above. Assuming we have loaded the data file into our "world", we may now begin to work with the data by defining natural kinds and kinds. 
 
