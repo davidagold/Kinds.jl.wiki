@@ -1,3 +1,4 @@
+# `Kinds.jl` Project Proposal
 
 # Table of Contents
 
