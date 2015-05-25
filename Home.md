@@ -170,7 +170,7 @@ Oftentimes we want to recode or otherwise manipulate data observation-by-observa
     end
 end
 ```
-With `Kind`s, such an operation would read along the lines of
+With kinds, such an operation would read along the lines of
 ```julia
 @forall People begin
     if :fun == true
