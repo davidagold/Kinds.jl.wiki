@@ -1,13 +1,13 @@
 
 # Table of Contents
 
-**[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#introduction)**  
-**[I. Data Management](https://github.com/davidagold/Nierika.jl/wiki#data-management)**  
-**[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#statistical-functionality)**  
-**[[III. API Integration](https://github.com/davidagold/Nierika.jl/wiki#api-integration)**   
+**[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)**  
+**[I. Data Management](https://github.com/davidagold/Nierika.jl/wiki#i-data-management)**  
+**[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
+**[[III. API Integration](https://github.com/davidagold/Nierika.jl/wiki#iii-api-integration)**   
 
 
-# Introduction
+# 0. Introduction
 
 
 # I. Data Management & Storage
