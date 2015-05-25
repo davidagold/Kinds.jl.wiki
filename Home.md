@@ -146,7 +146,7 @@ to create an object of type `Group{TallPeople}`, which will also act as a "view"
 ```julia
 @Group TallPeople ShortPeople by(sex)
 ```
-in which case the call to `by` would help to differentiate the (natural) kind arguments from the property arguments. In any case, the parametric type `Group{K}` can probably be a composite type. This may make it easier to implement something like
+in which case the call to `by` would help to differentiate the (natural) kind arguments from the property arguments for parsing internal to `@Group`. In any case, the parametric type `Group{K}` can probably be a composite type. This may make it easier to implement something like
 
 ```julia
 mean(height, mygrouping)
