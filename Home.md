@@ -44,16 +44,23 @@ A central part of this project is to implement an
 
 ##  
 
-## `Kind`s
+## `NaturalKind` and `Kind{T<:NaturalKind}`
+
+The two core types of the proposed system are parallel type hierarchies headed by `NaturalKind` and `Kind{T<:NaturalKind}`. In short, users will define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{T<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. So, one may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{T<:NaturalKind}` as "kinds".
+
+As a concrete example, let's consider again the data in the example table from the introduction. Suppose now that the data are encoded in a non-relational format as described above. Assuming we have loaded the data file into our "world", we may now begin to work with the data by defining natural kinds and kinds. 
+
+We might begin by defining a natural kind `People` that includes each individual in our world:
 
 ```julia
 @Natural People begin
     name::ASCIIString
     sex::ASCIIString
     height::Float64
+    groupID::Int64
 end
 ```
-Creates an abstract type `People <: Kind`. Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. This dictionary would allow for a function such as
+This macro will create an abstract type `People <: NaturalKind`. Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. This dictionary would allow for a core function such as
 
 ```julia
 members{T<:Kind}(kind::T)
@@ -62,7 +69,7 @@ members{T<:Kind}(kind::T)
 that lists all registered individuals of `Kind` `T`. Such a function -- let's call it `members` -- may work by pulling the dictionary associated with `T`, finding all registered individuals with appropriately named fields with values of the appropriate type (according to the dictionary), and listing them in a table. `members` would be the basis of standard operations such as taking the mean over all individuals of a particular `Kind`, the semantics for which could then look like
 
 ```julia
-mean(height, @ofkind People)
+mean(height, ofkind(People))
 ```
 
 The reason for making (natural) `Kind`s abstract is so that one may define `Kind` hierarchies such as `Students <: People <: Animals` that allow for the inheritance of property fields. Thus one may define a natural kind `Students` as follows
@@ -74,10 +81,12 @@ end
 ```
 in order to declare that individual `Students` must have the property field `gpa` in addition to whichever property fields are required of `People`.
 
+A natural kind is thus more of a "view" of our data, i.e. of the individuals in our world than it is a container for the data. It is a way of organizing individuals according to the properties they have. I hope that with this in mind the above is beginning to make sense as a valid way of retrieving, manipulating and analyzing data.
+
 We pause here a moment to consider the rules according to which a given individual ought to be counted as belonging to a natural `Kind`. The case of `Students` and `People` strongly suggests that an individual that has all the property fields declared in a natural `Kind` along with additional fields ought to be said to belong to the `Kind` in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional property field `gpa`. However, considering a converse strongly suggests that if an individual has only a proper subset of the property fields required of a `Kind` then this individual should *not* be said to belong to the `Kind` and that a missing property field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values.
 
 
-### Subsets
+### Subsets and `Kind{T}`
 
 Suppose we want to work with a subset of the individuals of kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, DataFramesMeta provides some very ergonomic means of doing so. For instance, one can write
 
@@ -93,10 +102,12 @@ That's not bad. However, this approach can become cumbersome when one wishes to 
     height > 6
 end
 ```
-This creates an abstract type `TallPeople <: People <: Kind`. The macro `@Kind` would generate a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the expression `:(height > 6)`. We can then implement
+This creates an abstract type `TallPeople <: Kind{People}` for the abstract type `Kind{T<:NaturalKind}`. Here we can note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `T`*.
+
+The macro `@Kind` would generate a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the expression `:(height > 6)`. We can then implement
 
 ```julia
-mean(height, @ofkind TallPeople)
+mean(height, ofkind(TallPeople))
 ```
 
 With only one condition, the savings may seem meager, however pretty the semantics. The potential advantages of using `Kind`s becomes more apparent when one wishes to restrict according to many conditions. For instance, the following
@@ -112,6 +123,8 @@ end
 ```
 is considerably neater than including all of the above conditions in a single `@where` call.
 
+Note that `Kind{People}` *cannot* be a subtype of `People` since otherwise one would not be able to define other `Kind`s of people like `ShortPeople <: Kind{People}`. The type hierarchy flowing from `Kind{People}` is parallel to that of `NaturalKind`. This may seem strange at first -- after all, shouldn't `ShortPeople` be a subtype of `People`? However, there is something of a logic to the scheme, since it would not make sense for `Kind` to be a subtype of `NaturalKind`; heuristically speaking (not in terms of the type hierarchy), all natural kinds are kinds, but not all kinds are natural kinds. 
+
 
 ### Groupings
 
@@ -121,7 +134,7 @@ It is natural to group individuals into subsets according to the value of some p
 mygrouping = @Group TallPeople by(sex)
 ```
 
-creates an object of type `Group{TallPeople}`. If `by` can be implemented to accept multiple arguments, as it should, then there ought to be no practical need to create "subgroup". The parametric type `Group{T}` can then probably be implemented as a composite type, which may make it easier to implement something like
+creates an object of type `Group{TallPeople}`. If `by` can be made to accept multiple arguments then there ought to be no practical need to create "subgroup". The parametric type `Group{T}` can then probably be a composite type. This may make it easier to implement something like
 
 ```julia
 mean(height, mygrouping)
