@@ -110,7 +110,7 @@ The `Kind{K<:NaturalKind}` type framework aims to eliminate the tabular middlepe
 ```julia
 TallPeople = @KindOf People :height > 6
 ```
-This creates an abstract type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, upon which no constraints are placed, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `K`*. The macro `@Kindof` generates a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the vector `[:(height > 6); ]`. We can then implement
+This creates an abstract type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, upon which no constraints are placed, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `K`*. The macro `@KindOf` generates a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the vector `[:(height > 6); ]`. We can then implement
 
 ```julia
 mean(height, TallPeople)
