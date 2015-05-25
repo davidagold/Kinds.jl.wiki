@@ -166,7 +166,7 @@ might be made to return a table such as
 
 ### Recoding Data
 
-Oftentimes we want to work with data observation-by-observation. In tabular data this amounts to working row-by-row. I've added an `@byrow` macro that provides this functionality in DataFramesMeta:
+Oftentimes we want to recode or otherwise manipulate data observation-by-observation (preferably not by hand). In tabular data this amounts to working row-by-row. I've added an `@byrow` macro that provides this functionality in DataFramesMeta:
 
 ```julia
 @byrow dfpeople begin
