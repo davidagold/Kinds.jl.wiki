@@ -4,15 +4,18 @@
 **[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)**  
 **[I. Data Management](https://github.com/davidagold/Nierika.jl/wiki#i-data-management)**  
 **[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
-**[[III. API Integration](https://github.com/davidagold/Nierika.jl/wiki#iii-api-integration)**   
+**[III. API Integration](https://github.com/davidagold/Nierika.jl/wiki#iii-api-integration)**   
 
 
 # 0. Introduction
 
 
-# I. Data Management & Storage
+# I. Data Storage & Management
 
-Humans tend to reason about data by reasoning about the objects to which the data pertain. Consider for instance the following table:
+
+## Beyond tabular data
+
+Humans tend to reason about data by reasoning about the objects to which the data pertain. Consider for instance the following data table:
 ```
 julia> dfpeople
 6x4 DataFrame
@@ -25,6 +28,11 @@ julia> dfpeople
 | 5   | "Niamh"   | "F" | 0       | 5.91746 |
 | 6   | "Wendy"   | "F" | 0       | 5.55808 |
 ```
+I may be interested to study the average height of people who are female, or I may wish to study the histogram of `sex` over people of above-average height. These research topics are phrased entirely in terms of the *kind of thing* of which each observation is an instance, namely a person. In particular, when I set out to study the average height of females, I am identifying a particular *kind of person*, that is the kind of people who have `sex=="F"`. Working with subsets of the above data amounts to working with more fine-grained kinds of people. 
+
+Arranging the data into a table as above provides a useful means of formalizing such intentions. These formalisms, however, are sometimes rather unnatural, since our intuitive reasoning about kinds of people must be translated to statements about the rows and columns of the table. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can be clunky and inefficient.
+
+A central part of this project is to implement an 
 
 
 
@@ -35,21 +43,22 @@ julia> dfpeople
     height::Float64
 end
 ```
-Creates a type `People <: Kind`
+Creates an abstract type `People <: Kind`. Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. There will be a function such as
 
-
-
-We can then do
+```julia
+members{T<:Kind}(kind::T)
+```
+That lists all registered individuals of `Kind` `T`. Such a function -- let's call it `members` -- may work by pulling the dictionary associated with `T`, finding all registered individuals with appropriately named fields with values of the appropriate type (according to the dictionary), and listing them in a table. `members` would be the basis of standard operations such as taking the mean over all individuals of a particular `Kind`, the semantics for which could then look like
 
 ```julia
 mean(height, @ofkind People)
 ```
 
-But now suppose we want to work with a subset of the individuals of kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, `DataFramesMeta` provides some very ergonomic means of doing so. For instance, one can write
+Now suppose we want to work with a subset of the individuals of kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, DataFramesMeta provides some very ergonomic means of doing so. For instance, one can write
 
 ```julia
 dftallpeople = @where df :height .> 6
-mean(talldf[:height])
+mean(dftallpeople[:height])
 ```
 
 That's not bad. However, this approach can become cumbersome when one is restrict the data set according to multiple conditions. Furthermore, one may wonder: why can't I just tell my program that I want to take the mean height of people taller than 6'? Why do I need to reason about a table in order to perform this operation? The `Kind` framework would seek to eliminate the tabular middleperson. One identifies a more specific kind of `People`, as below
