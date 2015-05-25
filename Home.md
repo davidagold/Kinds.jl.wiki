@@ -131,7 +131,7 @@ ComplicatedPeople = @KindOf People begin
 end
 ```
 
-Note that `Kind{People}` *cannot* be a subtype of `People` since otherwise one would not be able to define other `Kind`s of people like `ShortPeople <: Kind{People}`. The type hierarchy flowing from `Kind{People}` is parallel to that of `NaturalKind`. This may seem strange at first -- after all, shouldn't `ShortPeople` be a subtype of `People`? However, I believe there is something of a logic to this scheme, insofar as the subtype relation reflects the notion "is a natural kind of" and insofar as one is willing to grant that, trivially, a specific kind of `People`, say `TallPeople` is a natural kind of "kind of `People`", though not a natural kind of `People` itself.
+Note that `Kind{People}` *cannot* be a subtype of `People`. This may seem strange at first -- after all, shouldn't `ShortPeople` be a subtype of `People`? However, I believe there is something of a logic to this scheme, insofar as the subtype relation reflects the notion "is a natural kind of" and insofar as one is willing to grant that, trivially, a specific kind of `People`, say `TallPeople` is a natural kind of "kind of `People`", though not a natural kind of `People` itself.
 
 
 ## Groupings
