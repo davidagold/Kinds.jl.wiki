@@ -135,7 +135,7 @@ mygrouping = @Group TallPeople by(sex)
 ```
 
 to create an object of type `Group{TallPeople}`, which will also act as a "view" on the data. If `by` can be made to accept multiple arguments then there ought to be no practical need to create "subgroup". It even seems prima facie that one could do without the call to `by` unless also wishes to allow uses such as
-```
+```julia
 @Group TallPeople ShortPeople by(sex)
 ```
 in which case the call to `by` would help to differentiate the (natural) kind arguments from the property arguments. In any case, the parametric type `Group{T}` can probably be a composite type. This may make it easier to implement something like
