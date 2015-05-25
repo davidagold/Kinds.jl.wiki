@@ -2,7 +2,7 @@
 # Table of Contents
 
 **[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)**  
-**[I. Data Management](https://github.com/davidagold/Nierika.jl/wiki#i-data-management)**  
+**[I. Data Management](https://github.com/davidagold/Nierika.jl/wiki#i-data-management-and-querying)**  
 **[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
   
 
@@ -33,7 +33,7 @@ Meanwhile, and largely for other reasons, a growing number of databases are stor
 This project has three components:
 
 
-# I. Data Management
+# I. Data Management and Querying
 
 
 ## A new environment for handling data in Julia
@@ -156,6 +156,7 @@ might be made to return a table such as
 | 4   | ShortPeople | "M" | 5.40737    |
 ```
 
+This possibility illustrates a general theme in the philosophy of `Kinds.jl`: tables arise naturally as the *result* of various queries and are often very useful to *return* from a function. If I want to compute, say, the variance of the `meanheight`s above, it makes no sense to go through the trouble of contriving some sort of kind hierarchy to do so. It is much more efficient to record such results in a table from which they may be queried. I intend the functionality in `Kinds.jl` to eliminate the need for tables *in the process of producing* such results. 
 
 
 ### Recoding Data
