@@ -95,7 +95,7 @@ dftallpeople = @where df :height .> 6
 mean(dftallpeople[:height])
 ```
 
-The `Kind{T<:NaturalKind}` type framework aims to eliminate the tabular middleperson and let the user express her desired subset entirely in terms of kinds and properties. One need only identify a more specific kind of `People` by placing constraints on the property fields that define the natural kind `People`:
+The `Kind{T<:NaturalKind}` type framework aims to eliminate the tabular middleperson and let the user express her desired subset entirely in terms of natural kinds and properties. She need only identify a more specific kind of `People` by placing constraints on the property fields that define the natural kind `People`:
 
 ```julia
 TallPeople = @KindOf People :height > 6
