@@ -5,9 +5,9 @@
 **[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)**   
 **[I. Data Management and Querying](https://github.com/davidagold/Nierika.jl/wiki#i-data-management-and-querying)**  
     * **[I.a. A new environment for handling data in Julia](https://github.com/davidagold/Nierika.jl/wiki#a-new-environment-for-handling-data-in-julia)**   
-    * **[I.b. `NaturalKind` and `Kind{T<:NaturalKind}`](https://github.com/davidagold/Kinds.jl/wiki#naturalkind-and-kindtnaturalkind)**   
+    * **[I.b. `NaturalKind` and `Kind{K<:NaturalKind}`](https://github.com/davidagold/Kinds.jl/wiki#naturalkind-and-kindknaturalkind)**   
     * * **[I.b.i. The `NaturalKind` type hierarchy](https://github.com/davidagold/Kinds.jl/wiki#the-naturalkind-type-hierarchy)**   
-    * * **[I.b.ii. The `Kind{T<:NaturalKind}` type hierarchy family](https://github.com/davidagold/Kinds.jl/wiki#the-kindtnaturalkind-type-hierarchy-family)**   
+    * * **[I.b.ii. The `Kind{K<:NaturalKind}` type hierarchy family](https://github.com/davidagold/Kinds.jl/wiki#the-kindknaturalkind-type-hierarchy-family)**   
     * **[I.c. Groupings](https://github.com/davidagold/Nierika.jl/wiki#groupings)**   
     * **[I.d. Recoding Data](https://github.com/davidagold/Nierika.jl/wiki#recoding-data)**   
 **[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
@@ -33,7 +33,7 @@ I may be interested to study the average height of people who are female, or I m
 
 Arranging the data into a table provides a useful means of formalizing such intentions. However, these formalisms are sometimes unnatural. This is because our intuitive reasoning about kinds of objects (for instance, people) must be translated into statements about the rows and columns of the table. These statements must cohere with the internal logic of the system that operates on the rows and columns -- a logic whose structure does not necessarily mirror that of our intuition. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient. 
 
-Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can, along with Julia's strong metaprogramming facilities, also be the foundation for a highly expressive and integrated data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{T<:NaturalKind}` type hierarchies, which will allow users to reason naturally about data without the intermediary of a table. 
+Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can, along with Julia's strong metaprogramming facilities, also be the foundation for a highly expressive and integrated data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies, which will allow users to reason naturally about data without the intermediary of a table. 
 
 
 
@@ -51,9 +51,9 @@ A central part of this project is to implement an
 
 ##  
 
-## `NaturalKind` and `Kind{T<:NaturalKind}`
+## `NaturalKind` and `Kind{K<:NaturalKind}`
 
-The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{T<:NaturalKind}`. In short, users will define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{T<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, one may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{T<:NaturalKind}` as "kinds". Occasionally we will refer to natural kinds and kinds together as simply "kinds" when it is clear from context which of "natural kind" or "kind" is intended.
+The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{K<:NaturalKind}`. In short, users will define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{K<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, one may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{K<:NaturalKind}` as "kinds". Occasionally we will refer to natural kinds and kinds together as simply "kinds" when it is clear from context which of "natural kind" or "kind" is intended.
 
 
 ### The `NaturalKind` type hierarchy
@@ -73,10 +73,10 @@ end
 This macro will create an abstract type `People <: NaturalKind`. Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. From this dictionary one can implement the essential function
 
 ```julia
-members{T<:NaturalKind}(kind::T)
+members{K<:NaturalKind}(kind::K)
 ```
 
-that lists all registered individuals of natural kind `T`. Such a function may work by pulling the dictionary associated with `T`, finding all registered individuals with appropriately named fields with values of the appropriate type (according to the dictionary), and listing them in a table. 
+that lists all registered individuals of natural kind `K`. Such a function may work by pulling the dictionary associated with `K`, finding all registered individuals with appropriately named fields with values of the appropriate type (according to the dictionary), and listing them in a table. 
 
 A natural kind is thus more of a "view" of our data, i.e. of the individuals in our world, than it is a container for the data. It is a way of organizing individuals according to the properties they have in order to support natural and expressive "queries". `members` would be the basis of standard operations such as taking the mean over all individuals of a particular natural kind, the semantics for which could then look like
 
@@ -96,7 +96,7 @@ in order to declare that individual `Students` must have the property field `gpa
 We pause here to consider the rules according to which a given individual ought to be counted as belonging to a natural kind. The case of `Students` and `People` strongly suggests that an individual that has all the property fields declared in a natural kind along with additional fields ought to be said to belong to the natural kind in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional property field `gpa`. However, considering a converse strongly suggests that if an individual has only a proper subset of the property fields required of a natural kind then this individual should *not* be said to belong to the natural kind and that a missing property field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values. In order to register a value as missing for an individual, one must enter the property field for the individual and leave its value blank (or perhaps enter `nothing` -- TBD).
 
 
-### The `Kind{T<:NaturalKind}` type hierarchy family
+### The `Kind{K<:NaturalKind}` type hierarchy family
 
 Suppose we want to work with a subset of the individuals belonging to the natural kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, DataFramesMeta provides some very ergonomic means of doing so. For instance, one can write
 
@@ -105,12 +105,12 @@ dftallpeople = @where df :height .> 6
 mean(dftallpeople[:height])
 ```
 
-The `Kind{T<:NaturalKind}` type framework aims to eliminate the tabular middleperson and let the user express her desired subset entirely in terms of natural kinds and properties. She need only identify a more specific kind of `People` by placing constraints on the property fields that define the natural kind `People`:
+The `Kind{K<:NaturalKind}` type framework aims to eliminate the tabular middleperson and let the user express her desired subset entirely in terms of natural kinds and properties. She need only identify a more specific kind of `People` by placing constraints on the property fields that define the natural kind `People`:
 
 ```julia
 TallPeople = @KindOf People :height > 6
 ```
-This creates an abstract type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, upon which no constraints are placed, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `T`*. The macro `@Kindof` generates a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the vector `[:(height > 6); ]`. We can then implement
+This creates an abstract type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, upon which no constraints are placed, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `K`*. The macro `@Kindof` generates a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the vector `[:(height > 6); ]`. We can then implement
 
 ```julia
 mean(height, TallPeople)
@@ -142,7 +142,7 @@ to create an object of type `Group{TallPeople}`, which will also act as a "view"
 ```julia
 @Group TallPeople ShortPeople by(sex)
 ```
-in which case the call to `by` would help to differentiate the (natural) kind arguments from the property arguments. In any case, the parametric type `Group{T}` can probably be a composite type. This may make it easier to implement something like
+in which case the call to `by` would help to differentiate the (natural) kind arguments from the property arguments. In any case, the parametric type `Group{K}` can probably be a composite type. This may make it easier to implement something like
 
 ```julia
 mean(height, mygrouping)
