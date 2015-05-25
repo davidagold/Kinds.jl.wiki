@@ -74,7 +74,7 @@ Currently, the above returns an `Array{Any, 2}`, though this may change dependin
 ]
 ```
 
-This latter option has the advantage of being as "semantically neutral" as possible; the structure should convey as little as possible the (incorrect) notion that a property field, say `name`, is a *variable* that ought to be bound to its respective value `"Niamh"`. Most likely type annotations will be required to play some role, such as
+This latter option has the advantage of being more "semantically neutral" than the foregoing options. That is, the chosen data structure should convey as little as possible the (incorrect) sense that a property field, say `name`, is a *variable* that ought to be bound to its respective value `"Niamh"`. Most likely type annotations will be required to play some role, such as
 
 ```julia
 [
@@ -86,14 +86,27 @@ This latter option has the advantage of being as "semantically neutral" as possi
 ```
 which also produces an `Array{Expr, 1}`.
 
-Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function. 
+Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function. The handler will read in the individuals in the order they are entered in the storage file. When the handler reads an individual it generates two respective `Dict`s -- a "values" `Dict{Symbol, Any}` with keys the individual's property fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's property fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler will return the master individuals dictionary.
 
+The primary use of such a handler will be to create objects of type `World`, which will be a composite type with a field -- call it 'book' for now -- for a dictionary object. Thus, to populate a `World` with individuals one would write, for instance,
+
+```julia
+w1 = World(populatewith("src/file_name.jl"))
+```
+
+to populate the "`book` of `World` `w1`" with the individuals stored in "src/file_name.jl". 
+
+In order to query the data in `w1`, one must first "actualize" it. `Kinds.jl` will export by default a name `actuality::World`, and it is to the book of whichever world `actuality` names that all queries by the user will be directed. If one wished to draw analogies, individuals are to `Worlds` what rows are to `DataFrame`s. One large difference, however, is that the present proposal will allow the user to maintain multiple `World`s in her namespace without having to specify explicitly which `World` is the target of a query; it is always the actual world.
+
+Once a user has assigned `actuality` to a populated `World`, say `w1`, she may begin to query against the individuals registered in `w1`'s `book`. For instance, she could ask for a list of all individuals that have a particular property field, say `name`. But suppose that radically different "kinds" of individuals populate `w1` -- individuals that have radically different sets of property fields but happen to share the property field `name`. `w1` might have individuals full of data you would normally observe of people, including their names, as well as individuals full of data you would normally observe of, say, trees, including their names. Imagine as well that both of these sets of individuals have property fields named `height`. How does our user take the mean `height` of the people without including the heights of the trees?
+
+If `w1` were a relational database, this problem would not occur; the tree data would be have been put in one table and the people data would have been put in another table. But we cannot break `w1` down into 
 
 ##  
 
 ## `NaturalKind` and `Kind{K<:NaturalKind}`
 
-The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{K<:NaturalKind}`. In short, users will define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{K<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, one may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{K<:NaturalKind}` as "kinds". Occasionally we will refer to natural kinds and kinds together as simply "kinds" when it is clear from context which of "natural kind" or "kind" is intended.
+The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{K<:NaturalKind}`. In short, users can define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{K<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, a user may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{K<:NaturalKind}` as "kinds". Occasionally we will refer to natural kinds and kinds together as simply "kinds" when it is clear from context which of "natural kind" or "kind" is intended.
 
 
 ### The `NaturalKind` type hierarchy
