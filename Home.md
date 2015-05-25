@@ -30,7 +30,7 @@ julia> dfpeople
 ```
 I may be interested to study the average height of people who are female, or I may wish to study the histogram of `sex` over people of above-average height. These research topics are phrased entirely in terms of the *kind of thing* of which each observation is an instance, namely a person. In particular, when I set out to study the average height of females, I am identifying a particular *kind of person*, that is the kind of people who have `sex=="F"`. Working with subsets of the above data amounts to working with more fine-grained kinds of people. 
 
-Arranging the data into a table as above provides a useful means of formalizing such intentions. These formalisms, however, are sometimes rather unnatural, since our intuitive reasoning about kinds of people must be translated to statements about the rows and columns of the table. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can be clunky and inefficient.
+Arranging the data into a table as above provides a useful means of formalizing such intentions. However, these formalisms are sometimes unnatural, since our intuitive reasoning about kinds of people must be translated to statements about the rows and columns of the table. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient.
 
 A central part of this project is to implement an 
 
@@ -97,7 +97,7 @@ It is natural to group individuals into subsets according to the value of some p
 mygrouping = @Group TallPeople by(sex)
 ```
 
-creates an object of type `Group{TallPeople}`. If `by` can accept multiple arguments, as it should, then there ought to be no practical need to create "subgroup". The parametric type `Group{T}` can then probably be implemented as a composite type, which may make it easier to implement something like
+creates an object of type `Group{TallPeople}`. If `by` can be implemented to accept multiple arguments, as it should, then there ought to be no practical need to create "subgroup". The parametric type `Group{T}` can then probably be implemented as a composite type, which may make it easier to implement something like
 
 ```julia
 mean(height, mygrouping)
