@@ -88,7 +88,7 @@ which also produces an `Array{Expr, 1}`.
 
 Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function. The handler will read in the individuals in the order they are entered in the storage file. When the handler reads an individual it generates two respective `Dict`s -- a "values" `Dict{Symbol, Any}` with keys the individual's property fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's property fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler will return the master individuals dictionary.
 
-The primary use of such a handler will be to create objects of type `World`, which will be a composite type with a field -- call it 'book' for now -- for a dictionary object. Thus, to populate a `World` with individuals one would write, for instance,
+The primary use of such a handler will be to create objects of type `World`, which will be a composite type with a field -- call it 'book' for now -- for a dictionary object. For instance, one would write
 
 ```julia
 w1 = World(populatewith("src/file_name.jl"))
