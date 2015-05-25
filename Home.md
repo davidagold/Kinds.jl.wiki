@@ -22,11 +22,11 @@ julia> dfpeople
 | 5   | "Niamh"   | "F" | 0       | 5.91746 |
 | 6   | "Wendy"   | "F" | 0       | 5.55808 |
 ```
-I may be interested to study the average height of people who are female, or I may wish to study the histogram of `sex` over people of above-average height. These research topics are phrased entirely in terms of the *kind of thing* of which each observation is an instance, namely a person. In particular, when I set out to study the average height of females, I am identifying a particular *kind of person*, that is the kind of people who have `sex=="F"`. Working with subsets of the above data amounts to working with more fine-grained kinds of people. 
+I may be interested to study the average height of people who are female, or I may wish to study the histogram of `sex` over people of above-average height. These research topics are phrased entirely in terms of the *kind of thing* of which each observation is an instance, namely a person. In particular, when I set out to study the average height of females, I am identifying a particular *kind of person*, that is the kind of people who have `sex == "F"`. Working with subsets of the above data amounts to working with more fine-grained kinds of people. 
 
-Arranging the data into a table as above provides a useful means of formalizing such intentions. However, these formalisms are sometimes unnatural, since our intuitive reasoning about kinds of people must be translated to statements about the rows and columns of the table. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient.
+Arranging the data into a table as above provides a useful means of formalizing such intentions. However, these formalisms are sometimes unnatural. This is because our intuitive reasoning about kinds of people must be translated into statements about the rows and columns of the table. These statements must cohere with the internal logic of the system that operates on the rows and columns -- a logic that does not necessarily mirror our intuition. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient. 
 
-At the same time, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile, for it would allow greater interaction between Julia and database architectures such as MongoDB. I believe it can also be the foundation, along with Julia's strong metaprogramming facilities, for a highly expressive and integrated data management and analysis API. The central feature of my proposal is the `Kind` type hierarchy, which will allow users to reason naturally about data without the intermediary of a table. 
+Meanwhile, and for largely unrelated reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can also be the foundation, along with Julia's strong metaprogramming facilities, for a highly expressive and integrated data management and analysis API. The central feature of my proposal is the `Kind` type hierarchy, which will allow users to reason naturally about data without the intermediary of a table. 
 
 
 
@@ -47,26 +47,39 @@ A central part of this project is to implement an
 ## `Kind`s
 
 ```julia
-@Natural People
+@Natural People begin
     name::ASCIIString
     sex::ASCIIString
     height::Float64
 end
 ```
-Creates an abstract type `People <: Kind`. Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. There will be a function such as
+Creates an abstract type `People <: Kind`. Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. This dictionary would allow for a function such as
 
 ```julia
 members{T<:Kind}(kind::T)
 ```
-That lists all registered individuals of `Kind` `T`. Such a function -- let's call it `members` -- may work by pulling the dictionary associated with `T`, finding all registered individuals with appropriately named fields with values of the appropriate type (according to the dictionary), and listing them in a table. `members` would be the basis of standard operations such as taking the mean over all individuals of a particular `Kind`, the semantics for which could then look like
+
+that lists all registered individuals of `Kind` `T`. Such a function -- let's call it `members` -- may work by pulling the dictionary associated with `T`, finding all registered individuals with appropriately named fields with values of the appropriate type (according to the dictionary), and listing them in a table. `members` would be the basis of standard operations such as taking the mean over all individuals of a particular `Kind`, the semantics for which could then look like
 
 ```julia
 mean(height, @ofkind People)
 ```
 
+The reason for making (natural) `Kind`s abstract is so that one may define `Kind` hierarchies such as `Students <: People <: Animals` that allow for the inheritance of property fields. Thus one may define a natural kind `Students` as follows
+
+```julia
+@Natural Students <: People begin
+    gpa::Float64
+end
+```
+in order to declare that individual `Students` must have the property field `gpa` in addition to whichever property fields are required of `People`.
+
+We pause here a moment to consider the rules according to which a given individual ought to be counted as belonging to a natural `Kind`. The case of `Students` and `People` strongly suggests that an individual that has all the property fields declared in a natural `Kind` along with additional fields ought to be said to belong to the `Kind` in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional property field `gpa`. However, considering a converse strongly suggests that if an individual has only a proper subset of the property fields required of a `Kind` then this individual should *not* be said to belong to the `Kind` and that a missing property field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values.
+
+
 ### Subsets
 
-Now suppose we want to work with a subset of the individuals of kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, DataFramesMeta provides some very ergonomic means of doing so. For instance, one can write
+Suppose we want to work with a subset of the individuals of kind `People`. For instance, we may want to find the mean height only of individuals taller than 6'. When working with tabular data one must reason in terms of rows and columns in order to select the appropriate subset. Granted, DataFramesMeta provides some very ergonomic means of doing so. For instance, one can write
 
 ```julia
 dftallpeople = @where df :height .> 6
