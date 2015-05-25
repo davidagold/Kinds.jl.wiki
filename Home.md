@@ -128,13 +128,13 @@ Note that `Kind{People}` *cannot* be a subtype of `People` since otherwise one w
 
 ### Groupings
 
-It is natural to group individuals into subsets according to the value of some property and then perform an operation on each 
+It is natural to group individuals into subsets according to the value of some property and then perform an operation (say, take the mean of a common attribute) on each group. With `Kind`s, one ought to be able to write something like
 
 ```julia
 mygrouping = @Group TallPeople by(sex)
 ```
 
-creates an object of type `Group{TallPeople}`. If `by` can be made to accept multiple arguments then there ought to be no practical need to create "subgroup". The parametric type `Group{T}` can then probably be a composite type. This may make it easier to implement something like
+to create an object of type `Group{TallPeople}`, which will also act as a "view" on the data. If `by` can be made to accept multiple arguments then there ought to be no practical need to create "subgroup". The parametric type `Group{T}` can then probably be a composite type. This may make it easier to implement something like
 
 ```julia
 mean(height, mygrouping)
