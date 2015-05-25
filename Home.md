@@ -2,7 +2,7 @@
 # Table of Contents
 
 **[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)**  
-**[I. Data Management](https://github.com/davidagold/Nierika.jl/wiki#i-data-management-and-querying)**  
+**[I. Data Management and Querying](https://github.com/davidagold/Nierika.jl/wiki#i-data-management-and-querying)**  
 **[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
   
 
