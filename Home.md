@@ -94,15 +94,15 @@ The primary use of such a handler will be to create objects of type `World`, whi
 w1 = World(populatewith("src/file_name.jl"))
 ```
 
-to populate the "`book` of `World` `w1`" with the individuals stored in "src/file_name.jl". 
+to populate the "`book` of `World` `w`" with the individuals stored in "src/file_name.jl". 
 
-In order to query the data in `w1`, one must first "actualize" it. `Kinds.jl` will export by default a name `actuality::World`, and it is to the book of whichever world `actuality` names that all queries by the user will be directed. If one wished to draw analogies, individuals are to `Worlds` what rows are to `DataFrame`s. One large difference, however, is that the present proposal will allow the user to maintain multiple `World`s in her namespace without having to specify explicitly which `World` is the target of a query; it is always the actual world.
+In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actuality::World`, and it is to the book of whichever world `actuality` names that all queries by the user will be directed. In order to do so the user may call `actualize(w)`. 
 
-Once a user has assigned `actuality` to a populated `World`, say `w1`, she may begin to query against the individuals registered in `w1`'s `book`. For instance, she could ask for a list of all individuals that have a particular property field, say `name`. But suppose that radically different "kinds" of individuals populate `w1` -- individuals that have radically different sets of property fields but happen to share the property field `name`. `w1` might have individuals full of data you would normally observe of people, including their names, as well as individuals full of data you would normally observe of, say, trees, including their names. Imagine as well that both of these sets of individuals have property fields named `height`. How does our user take the mean `height` of the people without including the heights of the trees?
+If one wished to draw analogies, individuals are to `Worlds` what rows are to `DataFrame`s. One large difference, however, is that the present proposal will allow the user to maintain multiple `World`s in her namespace without having to specify explicitly which `World` is the target of a query; it is always the actual world.
 
-If `w1` were a relational database, this problem would not occur; the tree data would be have been put in one table and the people data would have been put in another table. But we cannot break `w1` down into 
+Once the user has actualized `w` she may begin to query against the individuals registered in `w`'s `book`. For instance, she could ask for a list of all individuals that have a particular property field, say `name`. But suppose that radically different "kinds" of individuals populate `w1` -- individuals that have radically different sets of property fields but happen to share the property field `name`. `w1` might have individuals full of data you would normally observe of people, including their names, as well as individuals full of data you would normally observe of, say, trees, including their names. Imagine as well that both of these sets of individuals have property fields named `height`. How does our user take the mean `height` of the people without including the heights of the trees?
 
-##  
+If `w1` were a relational database, this problem would not occur; the tree data would be have been put in one table and the people data would have been put in another table. However, to suggest a similar strategy for `w`, i.e. to break it up into a world of trees and a world of people, would be to forgo precisely the capacity for representing heterogeneous data that make non-relational data structures advantageous in certain situations. This brings us to the core feature of Kinds.jl -- the ability to define "kinds" of objects and query the world's book for individuals of that kind. Such functionality is provided by the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies.    
 
 ## `NaturalKind` and `Kind{K<:NaturalKind}`
 
