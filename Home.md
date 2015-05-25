@@ -1,14 +1,14 @@
 
 # Table of Contents
 
-**[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)** 
+**[0. Introduction](https://github.com/davidagold/Nierika.jl/wiki#0-introduction)**   
 **[I. Data Management and Querying](https://github.com/davidagold/Nierika.jl/wiki#i-data-management-and-querying)**  
-    * [I.a. A new environment for handling data in Julia](https://github.com/davidagold/Nierika.jl/wiki#a-new-environment-for-handling-data-in-julia)
-    * [I.b. `NaturalKind` and `Kind{T<:NaturalKind}`]()
-    * * [I.b.i. The `NaturalKind` type hierarchy]()
-    * * [I.b.ii. The `Kind{T<:NaturalKind]` type hierarchy family]()
-    * [I.c. Groupings](https://github.com/davidagold/Nierika.jl/wiki#groupings)
-    * [I.d. Recoding Data](https://github.com/davidagold/Nierika.jl/wiki#recoding-data)
+    * **[I.a. A new environment for handling data in Julia](https://github.com/davidagold/Nierika.jl/wiki#a-new-environment-for-handling-data-in-julia)**   
+    * **[I.b. `NaturalKind` and `Kind{T<:NaturalKind}`](https://github.com/davidagold/Kinds.jl/wiki#naturalkind-and-kindtnaturalkind)**   
+    * * **[I.b.i. The `NaturalKind` type hierarchy](https://github.com/davidagold/Kinds.jl/wiki#the-naturalkind-type-hierarchy)**   
+    * * **[I.b.ii. The `Kind{T<:NaturalKind}` type hierarchy family](https://github.com/davidagold/Kinds.jl/wiki#the-kindtnaturalkind-type-hierarchy-family)**   
+    * **[I.c. Groupings](https://github.com/davidagold/Nierika.jl/wiki#groupings)**   
+    * **[I.d. Recoding Data](https://github.com/davidagold/Nierika.jl/wiki#recoding-data)**   
 **[II. Statistical Functionality](https://github.com/davidagold/Nierika.jl/wiki#ii-statistical-functionality)**  
   
 
