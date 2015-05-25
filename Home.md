@@ -33,11 +33,15 @@ I may be interested to study the average height of people who are female, or I m
 
 Arranging the data into a table provides a useful means of formalizing such intentions. However, these formalisms are sometimes unnatural. This is because our intuitive reasoning about kinds of objects (for instance, people) must be translated into statements about the rows and columns of the table. These statements must cohere with the internal logic of the system that operates on the rows and columns -- a logic whose structure does not necessarily mirror that of our intuition. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient. 
 
-Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can, along with Julia's strong metaprogramming facilities, also be the foundation for a highly expressive and integrated data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies, which will allow users to reason naturally about data without the intermediary of a table. 
+Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can, along with Julia's flexible type system, strong metaprogramming facilities and multiple dispatch, also be the foundation for a highly expressive and integrated data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies, which will allow users to reason naturally about data without the intermediary of a table. 
 
 
 
 This project has three components:
+1.  
+2.  
+3.  
+
 
 
 # I. Data Management and Querying
