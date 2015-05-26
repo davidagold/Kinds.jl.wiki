@@ -61,7 +61,7 @@ A central part of this project is to implement a framework for accessing, manipu
 ]
 ```
 
-Thus, the atomic non-relational data structures of Kinds.jl will consist of entries containing a *field*, such as `:name`, a *value*, such as `"Niamh"`, and a *type*, such as `ASCIIString`. Each bundle of entries such as above will be called, at least in this proposal, an *individual*.  
+Thus, the atomic non-relational data structures of Kinds.jl will consist of entries containing a *property field* (or, simply, a *field*), such as `:name`, a *value*, such as `"Niamh"`, and a *type*, such as `ASCIIString`. Each bundle of entries such as above will be called, at least in this proposal, an *individual*.  
 
 As of Julia 0.3.8, the above returns an `Array{Any, 2}`. It will take some experimentation to discover the merits and drawbacks of different possible structures. An alternative to `Array{Any, 2}` is a vector of 3-tuples. Yet another alternative is a vector of expression objects, such as
 
@@ -87,7 +87,7 @@ end
 
 Incorporating metadata into an individual may be easier in this last approach than in others.
 
-Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function (tentatively) named `populate`. When the handler reads an individual it generates two dictionaries -- a "values" `Dict{Symbol, Any}` with keys the individual's property fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's property fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler returns the master individuals dictionary.
+Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function (tentatively) named `populate`. When the handler reads an individual it generates two dictionaries -- a "values" `Dict{Symbol, Any}` with keys the individual's fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler returns the master individuals dictionary.
 
 The primary use of such a handler is to create objects of type `World`. The latter is a composite type with a field `book::Dict` for a dictionary object. For instance, one would write
 
@@ -95,26 +95,32 @@ The primary use of such a handler is to create objects of type `World`. The latt
 w1 = World(populate("src/file_name.jl"))
 ```
 
-to populate the "`book` of world `w`" with the individuals stored in "src/file_name.jl". 
+to populate the "`book` of world `w`" with the individuals stored in `src/file_name.jl`. 
 
 In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actual::World`. and it is to the book of whichever world `actual` names that all queries by the user will be directed. To set `actual = w` the user may call `actualize(w)`. 
 
-If one wished to draw analogies, we might say that individuals are to `Worlds` what rows are to `DataFrame`s. However, a significant difference is that, in the present framework, the user may maintain multiple `::World`s in her namespace without having to specify explicitly which `::World` is the target of a query; the target is always `actual`. 
+If one wished to draw analogies, we might say that individuals are to `Worlds` what rows are to `DataFrame`s. However, a significant difference is that, in the present framework, the user may maintain multiple `::World`s in her namespace without having to specify explicitly which `::World` is the target of a query; the target is always `actual`. (I intend to investigate other means of achieving the desired effect described below). 
 
-Once the user has actualized `w` she may begin to query against the individuals registered in `w`'s `book`. For instance, she could ask for a list of all individuals that have a particular property field, say `name`. But suppose that radically different "kinds" of individuals populate `w` -- individuals that have radically different sets of property fields but happen to share the property field `name`. `w` might have individuals full of data you would normally observe of people, including their names, as well as individuals full of data you would normally observe of, say, trees, including their names. Imagine as well that both of these sets of individuals have property fields named `height`. How does our user take the mean `height` of the people without including the heights of the trees?
+Once the user has actualized `w` she may query against the individuals registered in `w`'s `book`. For instance, she could ask for a list of all individuals that have a particular field, say `name`. Doing so may look like
+
+```julia
+has(name)
+```
+
+Suppose now that radically different "kinds" of individuals populate `w` -- i.e., individuals that have radically different sets of fields and happen to share the field `name`. For instance, `w` might have individuals full of data you would normally observe of people, including their names, as well as individuals full of data you would normally observe of, say, trees, including their names. Suppose as well that both of these sets of individuals have fields named `height`. How does our user take the mean height of the people without including the heights of the trees?
 
 If `w` were a relational database, this problem would not occur; the tree data would be have been put in one table and the people data would have been put in another table. However, to suggest a similar strategy for `w`, i.e. to break it up into a world of trees and a world of people, would be to forgo precisely the capacity for representing heterogeneous data that make non-relational data structures advantageous in certain situations. This brings us to the core feature of Kinds.jl -- the ability to define "kinds" of objects and query the world's book for individuals of that kind. Such functionality is provided by the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies.    
 
 ## `NaturalKind` and `Kind{K<:NaturalKind}`
 
-The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{K<:NaturalKind}`. In short, users can define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the property fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{K<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, a user may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{K<:NaturalKind}` as "kinds". Occasionally we will refer to natural kinds and kinds together as simply "kinds" when it is clear from context which of "natural kind" or "kind" is intended.
+The core features of the proposed system are built around the parallel type hierarchies headed by `NaturalKind` and `Kind{K<:NaturalKind}`. In short, users can define subtypes (via macro) of `NaturalKind` to represent general kinds of objects such as people, toys or countries. These types are declared along with the fields that, together, make the kind what it is. We will refer to these user-defined types as "natural kinds". On the other hand, `Kind{K<:NaturalKind}` subtypes represent subsets of natural kinds defined by placing conditions on the properties declared in the definition of the kind. For instance, a user may create a subtype of `Kind{Countries}` to represent countries that have population greater than a certain quantity. We will refer to these user-defined subtypes of `Kind{K<:NaturalKind}` as "kinds". Occasionally we will refer to natural kinds and kinds together as simply "kinds" when it is clear from context which of "natural kind" or "kind" is intended.
 
 
 ### The `NaturalKind` type hierarchy
 
 As a concrete example, let's consider again the data in the example table from the introduction. Suppose now that the data are encoded in a non-relational format as described above. Assuming we have loaded the data file into our "world", we may now begin to work with the data by defining natural kinds and kinds. 
 
-We might begin by defining a natural kind `People` that, due to the specification of its defining property fields, includes each individual in our world since each such individual instantiates each of those properties:
+We might begin by defining a natural kind `People` that, due to the specification of its defining fields, includes each individual in our world since each such individual instantiates each of those properties:
 
 ```julia
 @Natural People begin
@@ -130,24 +136,24 @@ This macro will create an abstract type `People <: NaturalKind`. Since abstract 
 members{K<:NaturalKind}(kind::K)
 ```
 
-that lists all registered individuals of `actuality` that belong to the natural kind `K`. Such a function may work by pulling the dictionary associated with `K`, finding all registered individuals in `actuality.book` with appropriately named fields whose corresponding values of the appropriate type and finally listing all such individuals in a table. 
+that lists all registered individuals of `actual` belonging to the natural kind `K`. Such a function may work by pulling the dictionary associated with `K`, finding all registered individuals in `actual.book` with appropriately named fields whose corresponding values of the appropriate type and finally listing all such individuals in a `DataArray`. 
 
-A natural kind is thus more of a "view" of our data, i.e. of the individuals in our world, than it is a container for the data. It is a way of organizing individuals according to the properties they have in order to support natural and expressive queries. `members` would be the basis of standard operations such as taking the mean over all individuals of a particular natural kind, the semantics for which could then look like
+A natural kind is thus more of a "view" of our data, i.e. of the individuals in `actual`, than it is a container for the data. It is a way of organizing individuals according to the properties they have in order to support natural and expressive queries. `members` would be the basis of standard operations such as taking the mean over all individuals of a particular natural kind, the semantics for which could then look like
 
 ```julia
 mean(height, People)   
 ```     
     
-The reason for making natural kind types abstract is so that one may define natural kind hierarchies such as `Students <: People <: Animals` that allow for the inheritance of property fields. Thus one may define a natural kind `Students` as follows
+The reason for making natural kind types abstract is so that one may define natural kind hierarchies such as `Students <: People <: Animals` that allow for the inheritance of fields. Thus one may declare a natural kind `Students` by calling
 
 ```julia
 @Natural Students <: People begin
     gpa::Float64
 end
 ```
-in order to declare that individual `Students` must have the property field `gpa` in addition to whichever property fields are required of `People`.
+which is equivalent to creating a natural kind with all the fields of `People` as well as the additional field `gpa`.
 
-We pause here to consider the rules according to which a given individual ought to be counted as belonging to a natural kind. The case of `Students` and `People` strongly suggests that an individual that has all the property fields declared in a natural kind along with additional fields ought to be said to belong to the natural kind in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional property field `gpa`. However, considering a converse example strongly suggests that if an individual has only a proper subset of the property fields required of a natural kind then this individual should *not* be said to belong to the natural kind and that a missing property field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values. In order to register a value as missing for an individual, one must enter the property field for the individual and leave its value blank (or perhaps enter `nothing` -- TBD).
+We pause here to consider the rules according to which a given individual ought to be counted as belonging to a natural kind. The case of `Students` and `People` strongly suggests that an individual that has all the fields declared in a natural kind along with additional fields ought to be said to belong to the natural kind in question. If one wishes to take the average height over all `People`, it would not make sense to exclude `Students` because they have an additional field `gpa`. However, considering a converse example strongly suggests that if an individual has only a proper subset of the fields required of a natural kind then this individual should *not* be said to belong to the natural kind and that a missing field should *not* be taken to indicate a missing value. For instance, it would not make sense to count newborn babies, who clearly are not in school, as `Students` with missing `gpa` values. In order to register a value as missing for an individual, one must enter the field for the individual and leave its value blank (or perhaps enter `nothing` or some other null-ish value).
 
 
 ### The `Kind{K<:NaturalKind}` type hierarchy family
@@ -159,12 +165,12 @@ dftallpeople = @where df :height .> 6
 mean(dftallpeople[:height])
 ```
 
-The `Kind{K<:NaturalKind}` type framework aims to eliminate the tabular middleperson and let the user express her desired subset entirely in terms of natural kinds and properties. She need only identify a more specific kind of `People` by placing constraints on the property fields that define the natural kind `People`:
+The `Kind{K<:NaturalKind}` type framework aims to eliminate the tabular middleperson and let the user express her desired subset entirely in terms of natural kinds and properties. She need only identify a more specific kind of `People` by placing constraints on the fields that define the natural kind `People`:
 
 ```julia
 TallPeople = @KindOf People :height > 6
 ```
-This creates an abstract type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of property fields, upon which no constraints are placed, whereas the former are defined in terms of *conditions on the property fields assigned to the type parameter `K`*. The macro `@KindOf` generates a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the vector `[:(height > 6); ]`. We can then implement
+This creates an abstract type `TallPeople <: Kind{People}`. Here we note a significant difference between kinds and natural kinds. The latter are defined only in terms of fields, upon which no constraints are placed, whereas the former are defined in terms of *conditions on the fields assigned to the parameter `K`*. The macro `@KindOf` generates a `Vector{Expr}` of conditions associated with the type `TallPeople`, in this case the vector `[:(height > 6); ]`. We can then implement
 
 ```julia
 mean(height, TallPeople)
@@ -186,17 +192,17 @@ Note that `Kind{People}` *cannot* be a subtype of `People`. This may seem strang
 
 ## Groupings
 
-It is natural to group individuals into subsets according to the value of some property and then perform an operation (say, take the mean of another common attribute) on each group. With natural kinds and kinds, one ought to be able to write something like
+It is often useful to group individuals into subsets according to the value of some property and then perform an operation (say, take the mean of another common attribute) on each group. With natural kinds and kinds one is able to do so by calling
 
 ```julia
 mygrouping = @Group TallPeople by(sex)
 ```
 
-to create an object of type `Group{TallPeople}`, which will also act as a "view" on the data. If `by` can be made to accept multiple arguments then there ought to be no practical need to create "subgroup". It even seems prima facie that one could do without the call to `by` unless also wishes to allow uses such as
+to create an object of type `Group{TallPeople}`. Such objects will similarly act as "views" of the individuals in `actualy`. If `by` can be made to accept multiple arguments then there ought to be no practical need to create "subgroup". It even seems prima facie that one could do without the call to `by` unless also wishes to allow uses such as
 ```julia
 @Group TallPeople ShortPeople by(sex)
 ```
-in which case the call to `by` would help to differentiate the (natural) kind arguments from the property arguments for parsing internal to `@Group`. In any case, the parametric type `Group{K}` can probably be a composite type. This may make it easier to implement something like
+in which case the call to `by` would help to differentiate the (natural) kind arguments from the field arguments for parsing internal to `@Group`. 
 
 ```julia
 mean(height, mygrouping)
