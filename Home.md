@@ -99,7 +99,7 @@ to populate the "`book` of world `w`" with the individuals stored in `src/file_n
 
 In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actual::World`. and it is to the book of whichever world `actual` names that all queries by the user will be directed. To set `actual = w` the user may call `actualize(w)`. 
 
-If one wished to draw analogies, we might say that individuals are to `Worlds` what rows are to `DataFrame`s. However, a significant difference is that, in the present framework, the user may maintain multiple `::World`s in her namespace without having to specify explicitly which `::World` is the target of a query; the target is always `actual`. (I intend to investigate other means of achieving the desired effect described below). 
+If one wished to draw analogies, we might say that individuals are to `Worlds` what rows are to `DataFrame`s. However, a significant difference is that, in the present framework, the user may maintain multiple `::World`s in her namespace without having to specify explicitly which `::World` is the target of a query; the target is always `actual`. (I intend to investigate other means of achieving this effect). 
 
 Once the user has actualized `w` she may query against the individuals registered in `w`'s `book`. For instance, she could ask for a list of all individuals that have a particular field, say `name`. Doing so may look like
 
