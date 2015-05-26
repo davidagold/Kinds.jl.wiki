@@ -120,7 +120,7 @@ The core features of the proposed system are built around the parallel type hier
 
 As a concrete example, let's consider again the data in the example table from the introduction. Suppose now that the data are encoded in a non-relational format as described above. Assuming we have loaded the data file into our "world", we may now begin to work with the data by defining natural kinds and kinds. 
 
-We might begin by defining a natural kind `People` that, due to the specification of its defining fields, includes each individual in our world since each such individual instantiates each of those properties:
+Intuitively, an individual belongs to a natural kind `K` if it includes all of the fields included in the declaration of `K`. For instance, we might define a natural kind `People` as follows:
 
 ```julia
 @Natural People begin
@@ -130,7 +130,9 @@ We might begin by defining a natural kind `People` that, due to the specificatio
     groupID::Int64
 end
 ```
-This macro will create an abstract type `People <: NaturalKind`. Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. From this dictionary one can implement the essential function
+The macro will create an abstract type `People <: NaturalKind`, and each individual in our dataset will belong to the kind `People` (though, importantly, they are not objects of type `People`.) 
+
+Since abstract types themselves don't have named fields, the macro would do something like create a `Dict{Symbol, DataType}` whose keys would be the properties (as symbols) with respective values the type annotations. From this dictionary one can implement the essential function
 
 ```julia
 members{K<:NaturalKind}(kind::K)
