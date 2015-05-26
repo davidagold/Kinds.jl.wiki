@@ -87,19 +87,19 @@ end
 
 Incorporating metadata into an individual may be easier in this last approach than in others.
 
-Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function. The handler will read in the individuals in the order they are entered in the storage file. When the handler reads an individual it generates two respective `Dict`s -- a "values" `Dict{Symbol, Any}` with keys the individual's property fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's property fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler will return the master individuals dictionary.
+Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function (tentatively) named `populate`. When the handler reads an individual it generates two dictionaries -- a "values" `Dict{Symbol, Any}` with keys the individual's property fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's property fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler returns the master individuals dictionary.
 
-The primary use of such a handler will be to create objects of type `World`, which will be a composite type with a field -- call it 'book' for now -- for a dictionary object. For instance, one would write
+The primary use of such a handler is to create objects of type `World`. The latter is a composite type with a field `book::Dict` for a dictionary object. For instance, one would write
 
 ```julia
-w1 = World(populatewith("src/file_name.jl"))
+w1 = World(populate("src/file_name.jl"))
 ```
 
-to populate the "`book` of `World` `w`" with the individuals stored in "src/file_name.jl". 
+to populate the "`book` of world `w`" with the individuals stored in "src/file_name.jl". 
 
-In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actuality::World`, and it is to the book of whichever world `actuality` names that all queries by the user will be directed. To actualize the world `w` the user may call `actualize(w)`. 
+In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actual::World`. and it is to the book of whichever world `actual` names that all queries by the user will be directed. To set `actual = w` the user may call `actualize(w)`. 
 
-If one wished to draw analogies, individuals are to `Worlds` what rows are to `DataFrame`s. One large difference, however, is that the present proposal will allow the user to maintain multiple `World`s in her namespace without having to specify explicitly which `World` is the target of a query; the target is always the actual world.
+If one wished to draw analogies, we might say that individuals are to `Worlds` what rows are to `DataFrame`s. However, a significant difference is that, in the present framework, the user may maintain multiple `::World`s in her namespace without having to specify explicitly which `::World` is the target of a query; the target is always `actual`. 
 
 Once the user has actualized `w` she may begin to query against the individuals registered in `w`'s `book`. For instance, she could ask for a list of all individuals that have a particular property field, say `name`. But suppose that radically different "kinds" of individuals populate `w` -- individuals that have radically different sets of property fields but happen to share the property field `name`. `w` might have individuals full of data you would normally observe of people, including their names, as well as individuals full of data you would normally observe of, say, trees, including their names. Imagine as well that both of these sets of individuals have property fields named `height`. How does our user take the mean `height` of the people without including the heights of the trees?
 
