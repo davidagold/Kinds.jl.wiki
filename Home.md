@@ -31,9 +31,9 @@ julia> dfpeople
 ```
 I may be interested to study the average height of people who are female, or I may wish to study the frequency of each possible value for `sex` over people of above-average height. These research topics are phrased entirely in terms of the *kind of thing* of which each observation is an instance, namely a person. In particular, when I set out to study the average height of females, I am identifying a particular *kind of person*, that is the kind of people for whom `sex == "F"`. Working with subsets of the above data thus amounts to working with more fine-grained kinds of people. 
 
-Arranging the data into a table provides a useful means of formalizing such intentions. However, it also requires that we translate our intuitive reasoning about kinds of objects (for instance, people) into statements about the rows and columns of the table. These statements must cohere with the logic of the system that operates on the rows and columns -- a logic whose structure does not necessarily mirror that of our intuition. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient. 
+Arranging the data into a table provides a useful means of formalizing such intentions. However, it also requires that we translate our intuitive reasoning about kinds of objects -- for instance, people -- into statements about the rows and columns of the table. These statements must cohere with the logic of the system that operates on the rows and columns -- a logic whose structure does not necessarily mirror that of our intuition. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient. 
 
-Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for allowing greater interaction between Julia and such database architectures. However, I believe support for non-relational data can, along with Julia's flexible type system, strong metaprogramming facilities and multiple dispatch, also be the foundation for a highly expressive and integrated data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies (referred to collectively as `Kind`s), which will allow users to reason naturally about data without the intermediary of a table. 
+Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for expanding Julia's possible means of interaction with such non-relational databases. However, I believe support for non-relational data can also, along with Julia's flexible type system, strong metaprogramming facilities and multiple dispatch, be the foundation for a highly expressive data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies (referred to collectively as `Kind`s), which will allow users to express naturally their reasoning about data without the intermediary of a table. 
 
 
 
@@ -54,27 +54,16 @@ A central part of this project is to implement a framework for accessing, manipu
 
 ```julia
 [
-    :name "Niamh";
-    :sex "F";
-    :groupID 0;
-    :height 5.91746;
+    :name "Niamh" ASCIIString ;
+    :sex "F" ASCIIString;
+    :groupID 0 Int64;
+    :height 5.91746 Float64;
 ]
 ```
 
-Thus, the atomic non-relational data structures of Kinds.jl will consist of entries containing a *property field*, such as `:name`, and a *value*, such as `"Niamh"`. Each bundle of entries such as above will be called, at least in this proposal, an *individual*.  
+Thus, the atomic non-relational data structures of Kinds.jl will consist of entries containing a *field*, such as `:name`, a *value*, such as `"Niamh"`, and a *type*, such as `ASCIIString`. Each bundle of entries such as above will be called, at least in this proposal, an *individual*.  
 
-Currently, the above returns an `Array{Any, 2}`, though this may change depending on updates to concatenation behavior. It will take some experimentation to discover the merits and drawbacks of different possible structures. An alternative to `Array{Any, 2}` is a vector of 2-tuples. Yet another alternative is a vector of expression objects, such as
-
-```julia
-[
-    :(name $ "Niamh");
-    :(sex $ "F");
-    :(groupID $ 0);
-    :(height $ 5.91746);
-]
-```
-
-This latter option has the advantage of being more "semantically neutral" than the foregoing options. That is, the chosen data structure should convey as little as possible the (incorrect) sense that a property field, say `name`, is a *variable* that ought to be bound to its respective value `"Niamh"`. Most likely type annotations will be required to play some role, such as
+As of Julia 0.3.8, the above returns an `Array{Any, 2}`. It will take some experimentation to discover the merits and drawbacks of different possible structures. An alternative to `Array{Any, 2}` is a vector of 3-tuples. Yet another alternative is a vector of expression objects, such as
 
 ```julia
 [
@@ -84,7 +73,19 @@ This latter option has the advantage of being more "semantically neutral" than t
     :(height $ 5.91746 ::Float64);
 ]
 ```
-which also produces an `Array{Expr, 1}`.
+
+This latter approach has the advantage of being slightly more "semantically neutral" than the foregoing options. That is, the chosen data structure should convey as little as possible the (incorrect) sense that a field is a *variable* that ought to be bound to its respective value. Another benefit to using expressions as makeshift containers for data is that they allow for extraction of fields as symbols without requiring input of fields as symbols. One final possibility that I will mention here is that of wrapping the entire collection of field-value-type triples in a single expression:
+
+```julia
+:( begin  
+    name $ "Niamh" ::ASCIIString;
+    sex $ "F" ::ASCIIString;
+    groupID $ 0 ::Int64;
+    height $ 5.91746 ::Float64; 
+end )
+```
+
+Incorporating metadata into an individual may be easier in this last approach than in others.
 
 Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function. The handler will read in the individuals in the order they are entered in the storage file. When the handler reads an individual it generates two respective `Dict`s -- a "values" `Dict{Symbol, Any}` with keys the individual's property fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's property fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler will return the master individuals dictionary.
 
