@@ -74,15 +74,15 @@ As of Julia 0.3.8, the above returns an `Array{Any, 2}`. It will take some exper
 ]
 ```
 
-This latter approach has the advantage of being slightly more "semantically neutral" than the foregoing options. That is, the chosen data structure should convey as little as possible the (incorrect) sense that a field is a *variable* that ought to be bound to its respective value. Another benefit to using expressions as makeshift containers for data is that they allow for extraction of fields as symbols without requiring input of fields as symbols. One final possibility that I will mention here is that of wrapping the entire collection of field-value-type triples in a single expression:
+This latter approach has the advantage of being slightly more "semantically neutral" than the foregoing options. That is, the chosen data structure should convey as little as possible the (incorrect) sense that a field is a *variable* that ought to be bound to its respective value. Another benefit to using expressions as makeshift containers for data is that they allow for extraction of fields as symbols without requiring input of fields as symbols. One final possibility that I will mention here is to quote the entire collection of field-value-type triples as a single expression:
 
 ```julia
-:( begin  
+quote  
     name $ "Niamh" ::ASCIIString;
     sex $ "F" ::ASCIIString;
     groupID $ 0 ::Int64;
     height $ 5.91746 ::Float64; 
-end )
+end
 ```
 
 Incorporating metadata into an individual may be easier in this last approach than in others.
