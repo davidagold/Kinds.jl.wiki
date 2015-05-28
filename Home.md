@@ -33,14 +33,16 @@ I may be interested to study the average height of people who are female, or I m
 
 Arranging the data into a table provides a useful means of formalizing such intentions. However, it also requires that we translate our intuitive reasoning about kinds of objects -- for instance, people -- into statements about the rows and columns of the table. These statements must cohere with the logic of the system that operates on the rows and columns -- a logic whose structure does not necessarily mirror that of our intuition. Depending on the functionality of the language in which the table is implemented, expressing precisely what one wishes to do with precisely which subset of the data can feel clunky and inefficient. 
 
-Meanwhile, and largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for expanding Julia's possible means of interaction with such non-relational databases. However, I believe support for non-relational data can also, along with Julia's flexible type system, strong metaprogramming facilities and multiple dispatch, be the foundation for a highly expressive data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies (referred to collectively as `Kind`s), which will allow users to express naturally their reasoning about data without the intermediary of a table. 
+Meanwhile, though largely for other reasons, a growing number of databases are storing data in non-relational formats. To add support for non-relational data in Julia would be worthwhile simply for expanding Julia's possible means of interaction with such non-relational databases. However, I believe support for non-relational data can also, along with Julia's flexible type system, strong metaprogramming facilities and multiple dispatch, be the foundation for a highly expressive data management and analysis API. The central feature of my proposal are the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies (referred to collectively as `Kind`s), which will allow users to express naturally their reasoning about data without the intermediary of a table. 
 
+[5/28 EDIT: Of course, there is nothing to prevent one from adapting this proposal to create such an API for `DataFrames` or other relational data structures, too. Doing so should be a central part of the project.]
 
 
 This project has three main, concurrent parts:
    
-1. Build a framework for non-relational data structures in Julia modeled after MongoDB's JSON-styled documents. This includes developing an API for reading and writing files containing such structures from the REPL.  
+1. Build a framework for non-relational data structures in Julia modeled after MongoDB's JSON-styled documents. This includes developing an API for reading and writing files containing such structures from the REPL.
 2. Implement the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies as described below. The framework built around these hierarchies will ground the primary API for querying, manipulating and analyzing the data structures cited directly above. 
+
 3. Develop an API for formulating, fitting, and predicting from statistical models in terms of the structures described above. The hope is that the `Kind`s framework will bring a new level of expressiveness to the process of statistical modeling by allowing users to bypass importing their data into a tabular structure. This part of the project is also intended to serve as a testing grounds for ideas about API unification discussed in threads such as [JuliaStats/Roadmap.jl#4](https://github.com/JuliaStats/Roadmap.jl/issues/4) and [JuliaStats/Roadmap.jl#11](https://github.com/JuliaStats/Roadmap.jl/issues/11).
 
 Parts 1 and 2 will be the primary focus of the project during the span of JSoC. However, I intend to engage part 3 throughout as well, albeit to a lesser extent, since integrability with both existing and experimental statistical modeling APIs ought to inform the development of the `Kind`s framework. 
@@ -50,66 +52,40 @@ Parts 1 and 2 will be the primary focus of the project during the span of JSoC. 
 ## A new environment for handling data in Julia
 
 
-A central part of this project is to implement a framework for accessing, manipulating, querying and storing non-relational data structures. In particular, I intend for Kind.jl to implement a likeness of MongoDB's document structures -- something along the lines of
+A central part of this project is to implement a framework for accessing, manipulating, querying and storing non-relational data structures. As of commit 283cb4f1c2, the current state of the project employs simple `Dict{Symbol, Any}` objects as the 
 
 ```julia
 [
-    :name "Niamh" ASCIIString ;
-    :sex "F" ASCIIString;
-    :groupID 0 Int64;
-    :height 5.91746 Float64;
+    :name => "Niamh",
+    :sex => "F",
+    :groupID => 0,
+    :height => 5.91746
 ]
 ```
 
-Thus, the atomic non-relational data structures of Kinds.jl will consist of entries containing a *property field* (or, simply, a *field*), such as `:name`, a *value*, such as `"Niamh"`, and a *type*, such as `ASCIIString`. Each bundle of entries such as above will be called, at least in this proposal, an *individual*.  
+Thus, the atomic non-relational data structures of Kinds.jl will consist of entries containing a *property field* (or, simply, a *field*), such as `:name`, and a *value*, such as `"Niamh"`. Each bundle of entries such as above will be called, at least in this proposal, an *individual*. Below, `Individual` is used as a typealias for `Dict{Symbol, Any}`. 
 
-As of Julia 0.3.8, the above returns an `Array{Any, 2}`. It will take some experimentation to discover the merits and drawbacks of different possible structures. An alternative to `Array{Any, 2}` is a vector of 3-tuples. Yet another alternative is a vector of expression objects, such as
-
-```julia
-[
-    :(name $ "Niamh" ::ASCIIString);
-    :(sex $ "F" ::ASCIIString);
-    :(groupID $ 0 ::Int64);
-    :(height $ 5.91746 ::Float64);
-]
-```
-
-This latter approach has the advantage of being slightly more "semantically neutral" than the foregoing options. That is, the chosen data structure should convey as little as possible the (incorrect) sense that a field is a *variable* that ought to be bound to its respective value. Another benefit to using expressions as makeshift containers for data is that they allow for extraction of fields as symbols without requiring input of fields as symbols. One final possibility that I will mention here is to quote the entire collection of field-value-type triples as a single expression:
+One will be able to read individuals into an object of type `World` by calling something like
 
 ```julia
-quote  
-    name $ "Niamh" ::ASCIIString;
-    sex $ "F" ::ASCIIString;
-    groupID $ 0 ::Int64;
-    height $ 5.91746 ::Float64; 
-end
+populate!(World(), <filename>)
 ```
 
-Incorporating metadata into an individual may be easier in this last approach than in others.
-
-Whatever their form, individuals will be stored in files that can be read into the Kinds.jl module by an appropriate handling function (tentatively) named `populate`. When the handler reads an individual it generates two dictionaries -- a "values" `Dict{Symbol, Any}` with keys the individual's fields and values the individual's respective values, and a "types" `Dict{Symbol, DataType}` with keys also the individual's fields and values the types of the individual's respective values. Finally, the handler will generate a hash for the individual and add the hash as a key to its master "individuals" `Dict` object with respective value the 2-tuple of the individual's values and types dictionaries. After reading in each individual, the handler returns the master individuals dictionary.
-
-The primary use of such a handler is to create objects of type `World`. The latter is a composite type with a field `book::Dict` for a dictionary object. For instance, one would write
-
-```julia
-w1 = World(populate("src/file_name.jl"))
-```
-
-to populate the "`book` of world `w`" with the individuals stored in `src/file_name.jl`. 
+The latter is a composite type with a field `book::Dict{Unit, Individual}` to keep track of individuals read into the world object. `populate!(w, -)` generates a hash for each individual in `-` and adds an entry to `w.book` with key the hash and entry the individual.
 
 In order to query the data in `w`, one must first "actualize" it. `Kinds.jl` will export by default a name `actual::World`. and it is to the book of whichever world `actual` names that all queries by the user will be directed. To set `actual = w` the user may call `actualize(w)`. 
 
 If one wished to draw analogies, we might say that individuals are to `Worlds` what rows are to `DataFrame`s. However, a significant difference is that, in the present framework, the user may maintain multiple `::World`s in her namespace without having to specify explicitly which `::World` is the target of a query; the target is always `actual`. (I intend to investigate other means of achieving this effect). 
 
-Once the user has actualized `w` she may query against the individuals registered in `w`'s `book`. For instance, she could ask for a list of all individuals that have a particular field, say `name`. Doing so may look like
+[NOTE 5/28 as mentioned above, this ought to be adaptable to the case of relational data structures.]
+
+Once the user has actualized `w` she may query against the individuals registered in `w`'s `book`. For instance, she could ask for a list of all individuals that have a particular field, say `name`. Doing so might look like
 
 ```julia
 has(name)
 ```
 
-Suppose now that radically different "kinds" of individuals populate `w` -- i.e., individuals that have radically different sets of fields and happen to share the field `name`. For instance, `w` might have individuals full of data you would normally observe of people, including their names, as well as individuals full of data you would normally observe of, say, trees, including their names. Suppose as well that both of these sets of individuals have fields named `height`. How does our user take the mean height of the people without including the heights of the trees?
-
-If `w` were a relational database, this problem would not occur; the tree data would be have been put in one table and the people data would have been put in another table. However, to suggest a similar strategy for `w`, i.e. to break it up into a world of trees and a world of people, would be to forgo precisely the capacity for representing heterogeneous data that make non-relational data structures advantageous in certain situations. This brings us to the core feature of Kinds.jl -- the ability to define "kinds" of objects and query the world's book for individuals of that kind. Such functionality is provided by the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies.    
+A key feature of Kinds.jl is that users can define "kinds" of objects and query the world's book for individuals of that kind. This allows for users to express  Such functionality is provided by the `NaturalKind` and `Kind{K<:NaturalKind}` type hierarchies.    
 
 ## `NaturalKind` and `Kind{K<:NaturalKind}`
 
