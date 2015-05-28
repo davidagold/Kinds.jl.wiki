@@ -1,12 +1,13 @@
 This page will serve as a journal of progress reports.
 
-*May*
+## May ##
+[Thursday, 28th](https://github.com/davidagold/Kinds.jl/wiki/Progress#wednesday-52715)
 
 
 
-## Wednesday, 5/27/15
+### Wednesday, 5/28/15
 
-Today I began to experiment with means of implementing the core functionality of the `NaturalKind` type hierarchy and the composite `World` type. At these early stages I have implemented individuals simply as `Dict{Symbol, Any}`s, for which I have set `Individual` as a type alias. Each `World` object has a `book::Dict{Uint64, Individual}` field with which to keep track of individuals with which the world is populated; 'Book' is used as a type alias for `Dict{Uint64, Individual}`. As of commit 6d0508ee7c one can populate a `World` object with `Individual`s from an array:
+Yesterday I began to experiment with means of implementing the core functionality of the `NaturalKind` type hierarchy and the composite `World` type. At these early stages I have implemented individuals simply as `Dict{Symbol, Any}`s, for which I have set `Individual` as a type alias. Each `World` object has a `book::Dict{Uint64, Individual}` field with which to keep track of individuals with which the world is populated; 'Book' is used as a type alias for `Dict{Uint64, Individual}`. As of commit 6d0508ee7c one can populate a `World` object with `Individual`s from an array:
 
 ```julia
 individuals = [
