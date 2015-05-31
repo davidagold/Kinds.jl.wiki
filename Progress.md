@@ -2,10 +2,66 @@ This page will serve as a journal of progress reports.
 
 ## May ##
 [Thursday, 28th](https://github.com/davidagold/Kinds.jl/wiki/Progress#wednesday-52715)
+[Sunday, 31st](https://github.com/davidagold/Kinds.jl/wiki/Progress#sunday-53115)
 
+### Sunday, 5/31/15
 
+I've added a branch `compositekinds` whose primary differences from `master` are: (i) renaming of `NaturalKind` to `Kind` and `Kind` to `Taxum`, and (ii) implementation of `Kind` and `Taxum` as concrete types. A `Kind` object, in this branch, has fields `super::Kind` and `essence::Dict{Symbol, DataType}`; a `Taxum` object has fields `kindof::Kind` and `character::Array{Expr, 1}`. 
 
-### Wednesday, 5/28/15
+This approach has shown two advantages. The first is that it provides more straightforward access to the attributes of `Kind` and `Taxum` objects. For instance, the collection of fields that define a `Kind` can now be stored in that very `Kind` object, as opposed to in a `World` object.
+
+The second advantage is the ability to capitalize more effectively on multiple dispatch. In `master`, `NaturalKind` and `Kind` are both abstract types with no concrete instances; multiple dispatch will not distinguish between them. However, in the branch `compositekinds`, the two types actually have concrete instances. 
+
+However, in `compositekinds` the "Kind hierarchy" does not supervene on type hierarchy but rather must be implemented via the `super` and `kindof` fields (which ought to be renamed). 
+
+Functionality added in the `compositekinds` branch includes inheritance of fields from parent kinds and support for showing members of a Taxum:
+
+```
+julia> using Kinds
+
+julia> w = World()
+World(Dict{Uint64,Dict{Symbol,Any}}())
+
+julia> populate!(w, individuals...)
+
+julia> actualize(w)
+
+julia> @Kind people begin
+           :name ::ASCIIString
+           :sex ::ASCIIString
+           :groupID ::Int64
+           :height ::Float64
+       end
+Kind(nothing,[:groupID=>Int64,:sex=>ASCIIString,:height=>Float64,:name=>ASCIIString])
+
+julia> show(people)
+[:groupID=>0,:sex=>"F",:height=>5.72,:gpa=>3.44,:name=>"Troy"]
+[:groupID=>0,:sex=>"F",:height=>6.02,:name=>"Niamh"]
+[:groupID=>0,:sex=>"M",:height=>5.75,:name=>"John"]
+[:groupID=>0,:sex=>"F",:height=>5.72,:name=>"Wendy"]
+[:groupID=>0,:sex=>"F",:height=>5.63,:gpa=>3.9,:name=>"Mary"]
+[:groupID=>0,:sex=>"F",:height=>5.45,:gpa=>3.76,:name=>"Isabel"]
+[:groupID=>0,:sex=>"M",:height=>6.1,:name=>"Gunther"]
+
+julia> @Kind students < people begin
+           :gpa ::Float64
+       end
+Kind(Kind(nothing,[:groupID=>Int64,:sex=>ASCIIString,:height=>Float64,:name=>ASCIIString]),[:gpa=>Float64])
+
+julia> show(students)
+[:groupID=>0,:sex=>"F",:height=>5.72,:gpa=>3.44,:name=>"Troy"]
+[:groupID=>0,:sex=>"F",:height=>5.63,:gpa=>3.9,:name=>"Mary"]
+[:groupID=>0,:sex=>"F",:height=>5.45,:gpa=>3.76,:name=>"Isabel"]
+
+julia> @Taxum tallstudents < students :height > 5.5
+Taxum(Kind(Kind(nothing,[:groupID=>Int64,:sex=>ASCIIString,:height=>Float64,:name=>ASCIIString]),[:gpa=>Float64]),[:(:height > 5.5)])
+
+julia> show(tallstudents)
+[:groupID=>0,:sex=>"F",:height=>5.72,:gpa=>3.44,:name=>"Troy"]
+[:groupID=>0,:sex=>"F",:height=>5.63,:gpa=>3.9,:name=>"Mary"]
+```
+
+### Thursday, 5/28/15
 
 Yesterday I began to experiment with means of implementing the core functionality of the `NaturalKind` type hierarchy and the composite `World` type. At these early stages I have implemented individuals simply as `Dict{Symbol, Any}`s, for which I have set `Individual` as a type alias. Each `World` object has a `book::Dict{Uint64, Individual}` field with which to keep track of individuals with which the world is populated; 'Book' is used as a type alias for `Dict{Uint64, Individual}`. As of commit 6d0508ee7c one can populate a `World` object with `Individual`s from an array:
 
