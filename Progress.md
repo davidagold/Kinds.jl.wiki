@@ -1,8 +1,8 @@
 This page will serve as a journal of progress reports.
 
 ## May ##
-[Thursday, 28th](https://github.com/davidagold/Kinds.jl/wiki/Progress#wednesday-52715)   
 [Sunday, 31st](https://github.com/davidagold/Kinds.jl/wiki/Progress#sunday-53115)
+[Thursday, 28th](https://github.com/davidagold/Kinds.jl/wiki/Progress#wednesday-52715)   
 
 ### Sunday, 5/31/15
 
