@@ -49,7 +49,7 @@ This project has three main, concurrent parts:
 
 Parts 1 and 2 will be the primary focus of the project during the span of JSoC. However, I intend to engage part 3 throughout as well, albeit to a lesser extent, since integrability with both existing and experimental statistical modeling APIs ought to inform the development of the `Kind`s framework. 
 
-[**UPDATE 6/1**: I now believe that it may be best for the project to focus equally on each of the three paths described above. It may also be appropriate to list a fourth part, namely integration and development of the existing statistical framework in Julia. I am open to suggestions as to how this project may best contribute to a coherent, flexible and expressive framework for statistical reasoning and analysis in Julia.] 
+[**UPDATE 6/1**: It may also be appropriate to list a fourth part, namely integration and development of the existing statistical framework in Julia. I am open to suggestions as to how this project may best contribute to a coherent, flexible and expressive framework for statistical reasoning and analysis in Julia.] 
 
 # I. Data Management and Querying
 
